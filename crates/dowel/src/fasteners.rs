@@ -225,7 +225,10 @@ pub fn joint(parts: &[Part], a: usize, b: usize) -> Option<Joint> {
 pub fn positions(def: &Def, len: f64) -> Vec<f64> {
     let span = len - 2.0 * def.offset;
     if span <= 0.0 {
-        return vec![len / 2.0];
+        // One point on a short joint (a low plinth): centre the whole group — a cam lock and the dowel `ext` mm
+        // along the joint from it — so both holes stay in the part with equal margins.
+        let ext = def.holes.iter().map(|h| h.at[2]).fold(0.0, f64::max);
+        return vec![(len - ext) / 2.0];
     }
     let n = (((span / def.step).ceil() as usize) + 1).clamp(def.min.max(2), def.max.max(2));
     // On the system grid: the even spacing rounded down to the pitch, the whole set centred on the joint.

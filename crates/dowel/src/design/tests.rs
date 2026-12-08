@@ -445,6 +445,15 @@ fn fasteners_on_the_32_mm_grid() {
     // Without a grid (a custom catalogue from an older project): evenly between the offsets, as before.
     let plain = crate::fasteners::Def { grid: 0.0, ..confirmat.clone() };
     assert_eq!(crate::fasteners::positions(&plain, 600.0), vec![50.0, 550.0]);
+    // A 60 mm plinth: one cam lock + dowel per side, the group centred (14 and 46 mm), both holes inside the plinth.
+    let minifix = lib.iter().find(|d| d.name == "Minifix 15 + dowel 8x30").unwrap();
+    assert_eq!(crate::fasteners::positions(minifix, 60.0), vec![14.0]);
+    let mut low = wardrobe();
+    low.execute("cabinet.set", &json!({"id": 1, "plinth": 60, "fastener": "Minifix 15 + dowel 8x30"})).unwrap();
+    let parts = build(&low.project).unwrap();
+    let plinth = by_name(&parts, "Plinth")[0];
+    let ends: Vec<f64> = plinth.panel.holes.iter().filter(|h| h.pos[0] == 0.0 && h.dir[0] == 1.0).map(|h| h.pos[1]).collect();
+    assert_eq!(ends, vec![14.0, 46.0], "{:?}", plinth.panel.holes);
 }
 
 /// Fasteners between separate panels: the joint is found automatically, no joint — rejected; panels moved apart — a "dangling" fastener.
